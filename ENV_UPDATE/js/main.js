@@ -1,595 +1,1018 @@
-/* HEADER */
-const header = document.getElementById('header');
-const navLinks = document.getElementById('navLinks');
-const menuBtn = document.getElementById('menuBtn');
-
-window.addEventListener('scroll', () => {
-    header.classList.toggle('scrolled', window.scrollY > 25);
-}, { passive: true });
-
-/* MENU MOBILE
-   Có thể tắt menu trong index.html.
-   Vì vậy phải kiểm tra phần tử tồn tại trước khi addEventListener.
-*/
-if (menuBtn && navLinks) {
-
-    menuBtn.addEventListener('click', () => {
-
-        navLinks.classList.toggle('mobile-open');
-
-        document.body.classList.toggle(
-            'no-scroll',
-            navLinks.classList.contains('mobile-open')
-        );
-
-    });
-
-    navLinks.querySelectorAll('a').forEach(a => {
-
-        a.addEventListener('click', () => {
-
-            navLinks.classList.remove('mobile-open');
-
-            document.body.classList.remove('no-scroll');
-
-        });
-
-    });
-
-}
+document.addEventListener('DOMContentLoaded', function () {
 
 
-/* =========================================================
-   REVEAL
-========================================================= */
+    /* =========================================================
+       HEADER
+    ========================================================= */
 
-const revealObserver = new IntersectionObserver(entries => {
+    const header =
+        document.getElementById('header');
 
-    entries.forEach(entry => {
+    const navLinks =
+        document.getElementById('navLinks');
 
-        if (entry.isIntersecting) {
-
-            entry.target.classList.add('visible');
-
-            revealObserver.unobserve(entry.target);
-
-        }
-
-    });
-
-}, {
-    threshold: 0.1
-});
-
-document
-    .querySelectorAll('.reveal')
-    .forEach(el => revealObserver.observe(el));
+    const menuBtn =
+        document.getElementById('menuBtn');
 
 
-/* =========================================================
-   ACTIVE NAV
-========================================================= */
+    if (header) {
 
-const sections = document.querySelectorAll('main section[id]');
-const navItems = document.querySelectorAll('.nav-links a');
+        window.addEventListener(
+            'scroll',
+            function () {
 
-const navObserver = new IntersectionObserver(entries => {
-
-    entries.forEach(entry => {
-
-        if (entry.isIntersecting) {
-
-            navItems.forEach(a => {
-
-                a.classList.toggle(
-                    'active',
-                    a.getAttribute('href') === '#' + entry.target.id
+                header.classList.toggle(
+                    'scrolled',
+                    window.scrollY > 25
                 );
 
-            });
-
-        }
-
-    });
-
-}, {
-    rootMargin: '-35% 0px -55% 0px'
-});
-
-sections.forEach(section => {
-    navObserver.observe(section);
-});
-
-
-/* =========================================================
-   HERO SLIDESHOW
-   16:9
-   AUTO PLAY: 3 GIÂY
-========================================================= */
-
-const slides = [
-    ...document.querySelectorAll('.hero-slide')
-];
-
-const dots = [
-    ...document.querySelectorAll('.hero-dot')
-];
-
-const progress = document.getElementById('heroProgress');
-
-let heroIndex = 0;
-let heroTimer = null;
-
-const HERO_DELAY = 5000;
-
-
-/* RESET PROGRESS */
-
-function resetProgress() {
-
-    if (!progress) return;
-
-    progress.style.animation = 'none';
-
-    /*
-       Ép trình duyệt render lại
-       để animation có thể chạy lại
-    */
-    void progress.offsetWidth;
-
-    progress.style.animation =
-        'progress 3s linear infinite';
-}
-
-
-/* HIỂN THỊ HERO */
-
-function showHero(index) {
-
-    if (!slides.length) return;
-
-    heroIndex =
-        (index + slides.length) % slides.length;
-
-    slides.forEach((slide, i) => {
-
-        slide.classList.toggle(
-            'active',
-            i === heroIndex
+            },
+            {
+                passive: true
+            }
         );
 
-    });
+    }
 
-    dots.forEach((dot, i) => {
 
-        dot.classList.toggle(
-            'active',
-            i === heroIndex
+    /* =========================================================
+       MENU MOBILE
+    ========================================================= */
+
+    if (menuBtn && navLinks) {
+
+        menuBtn.addEventListener(
+            'click',
+            function () {
+
+                navLinks.classList.toggle(
+                    'mobile-open'
+                );
+
+
+                document.body.classList.toggle(
+                    'no-scroll',
+                    navLinks.classList.contains(
+                        'mobile-open'
+                    )
+                );
+
+            }
         );
 
-    });
 
-    resetProgress();
-}
+        navLinks
+            .querySelectorAll('a')
+            .forEach(function (a) {
 
+                a.addEventListener(
+                    'click',
+                    function () {
 
-/* NEXT */
+                        navLinks.classList.remove(
+                            'mobile-open'
+                        );
 
-function nextHero() {
 
-    showHero(heroIndex + 1);
+                        document.body.classList.remove(
+                            'no-scroll'
+                        );
 
-}
-
-
-/* PREVIOUS */
-
-function prevHero() {
-
-    showHero(heroIndex - 1);
-
-}
-
-
-/* START */
-
-function startHero() {
-
-    clearInterval(heroTimer);
-
-    heroTimer = setInterval(
-        nextHero,
-        HERO_DELAY
-    );
-
-}
-
-
-/* NÚT NEXT */
-
-const heroNext = document.getElementById('heroNext');
-
-if (heroNext) {
-
-    heroNext.addEventListener('click', () => {
-
-        nextHero();
-
-        startHero();
-
-    });
-
-}
-
-
-/* NÚT PREVIOUS */
-
-const heroPrev = document.getElementById('heroPrev');
-
-if (heroPrev) {
-
-    heroPrev.addEventListener('click', () => {
-
-        prevHero();
-
-        startHero();
-
-    });
-
-}
-
-
-/* DOTS */
-
-dots.forEach(dot => {
-
-    dot.addEventListener('click', () => {
-
-        showHero(
-            Number(dot.dataset.slide)
-        );
-
-        startHero();
-
-    });
-
-});
-
-
-/* =========================================================
-   SWIPE HERO - MOBILE
-========================================================= */
-
-let touchStartX = 0;
-let touchStartY = 0;
-
-const heroSlider =
-    document.getElementById('heroSlider');
-
-if (heroSlider) {
-
-    heroSlider.addEventListener(
-        'touchstart',
-        e => {
-
-            touchStartX =
-                e.changedTouches[0].screenX;
-
-            touchStartY =
-                e.changedTouches[0].screenY;
-
-        },
-        {
-            passive: true
-        }
-    );
-
-
-    heroSlider.addEventListener(
-        'touchend',
-        e => {
-
-            const dx =
-                e.changedTouches[0].screenX
-                - touchStartX;
-
-            const dy =
-                e.changedTouches[0].screenY
-                - touchStartY;
-
-
-            /*
-               Chỉ nhận thao tác vuốt ngang
-            */
-
-            if (
-                Math.abs(dx) > 45 &&
-                Math.abs(dx) > Math.abs(dy)
-            ) {
-
-                if (dx < 0) {
-
-                    nextHero();
-
-                } else {
-
-                    prevHero();
-
-                }
-
-                startHero();
-
-            }
-
-        },
-        {
-            passive: true
-        }
-    );
-
-}
-
-
-/* KHỞI ĐỘNG HERO */
-
-if (slides.length) {
-
-    showHero(0);
-
-    startHero();
-
-}
-
-
-/* =========================================================
-   GALLERY
-   AUTO PLAY: 3 GIÂY
-========================================================= */
-
-const carousel =
-    document.getElementById('galleryCarousel');
-
-const galleryNext =
-    document.getElementById('galleryNext');
-
-const galleryPrev =
-    document.getElementById('galleryPrev');
-
-const galleryStep = 438;
-
-let galleryTimer = null;
-
-
-/* NEXT GALLERY */
-
-if (galleryNext && carousel) {
-
-    galleryNext.onclick = () => {
-
-        carousel.scrollBy({
-            left: galleryStep,
-            behavior: 'smooth'
-        });
-
-        restartGallery();
-
-    };
-
-}
-
-
-/* PREVIOUS GALLERY */
-
-if (galleryPrev && carousel) {
-
-    galleryPrev.onclick = () => {
-
-        carousel.scrollBy({
-            left: -galleryStep,
-            behavior: 'smooth'
-        });
-
-        restartGallery();
-
-    };
-
-}
-
-
-/* CHẠY GALLERY */
-
-function startGallery() {
-
-    if (!carousel) return;
-
-    clearInterval(galleryTimer);
-
-    galleryTimer = setInterval(() => {
-
-        if (
-            carousel.scrollLeft
-            + carousel.clientWidth
-            >= carousel.scrollWidth - 8
-        ) {
-
-            carousel.scrollTo({
-                left: 0,
-                behavior: 'smooth'
-            });
-
-        } else {
-
-            carousel.scrollBy({
-                left: galleryStep,
-                behavior: 'smooth'
-            });
-
-        }
-
-    }, 3000);
-
-}
-
-
-/* RESET GALLERY TIMER */
-
-function restartGallery() {
-
-    startGallery();
-
-}
-
-
-/* PAUSE KHI DI CHUỘT */
-
-if (carousel) {
-
-    carousel.addEventListener(
-        'mouseenter',
-        () => clearInterval(galleryTimer)
-    );
-
-
-    carousel.addEventListener(
-        'mouseleave',
-        startGallery
-    );
-
-}
-
-
-/* START GALLERY */
-
-startGallery();
-
-
-/* =========================================================
-   LIGHTBOX
-========================================================= */
-
-const lightbox =
-    document.getElementById('lightbox');
-
-const lightboxContent =
-    document.getElementById('lightboxContent');
-
-
-document
-    .querySelectorAll('.gallery-item')
-    .forEach(item => {
-
-        item.addEventListener('click', () => {
-
-            if (!lightboxContent) return;
-
-
-            /*
-               Xóa nội dung cũ
-            */
-
-            lightboxContent
-                .querySelectorAll('img,video')
-                .forEach(x => x.remove());
-
-
-            const src =
-                item.dataset.src;
-
-
-            /* VIDEO */
-
-            if (item.dataset.type === 'video') {
-
-                const video =
-                    document.createElement('video');
-
-                video.src = src;
-
-                video.controls = true;
-
-                video.autoplay = true;
-
-                video.playsInline = true;
-
-                lightboxContent.appendChild(video);
-
-
-            }
-
-            /* IMAGE */
-
-            else {
-
-                const img =
-                    document.createElement('img');
-
-                img.src = src;
-
-                img.alt =
-                    'ENVIRONSTAR';
-
-                lightboxContent.appendChild(img);
-
-            }
-
-
-            lightbox.classList.add('open');
-
-        });
-
-    });
-
-
-/* CLOSE LIGHTBOX */
-
-function closeLightbox() {
-
-    if (!lightbox) return;
-
-    lightbox.classList.remove('open');
-
-
-    if (lightboxContent) {
-
-        lightboxContent
-            .querySelectorAll('video')
-            .forEach(video => {
-
-                video.pause();
-
-                video.removeAttribute('src');
-
-                video.load();
+                    }
+                );
 
             });
 
     }
 
-}
+
+    /* =========================================================
+       REVEAL
+    ========================================================= */
+
+    const revealElements =
+        document.querySelectorAll('.reveal');
 
 
-/* CLOSE BUTTON */
+    if (
+        revealElements.length &&
+        'IntersectionObserver' in window
+    ) {
 
-const lightboxClose =
-    document.getElementById('lightboxClose');
+        const revealObserver =
+            new IntersectionObserver(
+                function (entries) {
 
-if (lightboxClose) {
+                    entries.forEach(
+                        function (entry) {
 
-    lightboxClose.onclick =
-        closeLightbox;
+                            if (
+                                entry.isIntersecting
+                            ) {
 
-}
+                                entry.target.classList.add(
+                                    'visible'
+                                );
 
 
-/* CLICK RA NGOÀI */
+                                revealObserver.unobserve(
+                                    entry.target
+                                );
 
-if (lightbox) {
+                            }
 
-    lightbox.addEventListener(
-        'click',
-        e => {
+                        }
+                    );
 
-            if (e.target === lightbox) {
+                },
+                {
+                    threshold: 0.1
+                }
+            );
+
+
+        revealElements.forEach(
+            function (el) {
+
+                revealObserver.observe(el);
+
+            }
+        );
+
+    }
+    else {
+
+        revealElements.forEach(
+            function (el) {
+
+                el.classList.add(
+                    'visible'
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       ACTIVE NAV
+    ========================================================= */
+
+    const sections =
+        document.querySelectorAll(
+            'main section[id]'
+        );
+
+
+    const navItems =
+        document.querySelectorAll(
+            '.nav-links a'
+        );
+
+
+    if (
+        sections.length &&
+        navItems.length &&
+        'IntersectionObserver' in window
+    ) {
+
+        const navObserver =
+            new IntersectionObserver(
+                function (entries) {
+
+                    entries.forEach(
+                        function (entry) {
+
+                            if (
+                                entry.isIntersecting
+                            ) {
+
+                                navItems.forEach(
+                                    function (a) {
+
+                                        a.classList.toggle(
+                                            'active',
+                                            a.getAttribute(
+                                                'href'
+                                            ) ===
+                                            '#' +
+                                            entry.target.id
+                                        );
+
+                                    }
+                                );
+
+                            }
+
+                        }
+                    );
+
+                },
+                {
+                    rootMargin:
+                        '-35% 0px -55% 0px'
+                }
+            );
+
+
+        sections.forEach(
+            function (section) {
+
+                navObserver.observe(
+                    section
+                );
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       HERO SLIDESHOW
+       AUTO PLAY: 5 GIÂY
+    ========================================================= */
+
+    const slides =
+        Array.from(
+            document.querySelectorAll(
+                '.hero-slide'
+            )
+        );
+
+
+    const dots =
+        Array.from(
+            document.querySelectorAll(
+                '.hero-dot'
+            )
+        );
+
+
+    const progress =
+        document.getElementById(
+            'heroProgress'
+        );
+
+
+    let heroIndex = 0;
+
+    let heroTimer = null;
+
+
+    const HERO_DELAY = 5000;
+
+
+    /* =========================================================
+       HERO PROGRESS
+    ========================================================= */
+
+    function resetProgress() {
+
+        if (!progress) return;
+
+
+        progress.style.animation =
+            'none';
+
+
+        void progress.offsetWidth;
+
+
+        progress.style.animation =
+            'progress 5s linear infinite';
+
+    }
+
+
+    /* =========================================================
+       SHOW HERO
+    ========================================================= */
+
+    function showHero(index) {
+
+        if (!slides.length) return;
+
+
+        heroIndex =
+            (
+                index +
+                slides.length
+            ) %
+            slides.length;
+
+
+        slides.forEach(
+            function (slide, i) {
+
+                slide.classList.toggle(
+                    'active',
+                    i === heroIndex
+                );
+
+            }
+        );
+
+
+        dots.forEach(
+            function (dot, i) {
+
+                dot.classList.toggle(
+                    'active',
+                    i === heroIndex
+                );
+
+            }
+        );
+
+
+        resetProgress();
+
+    }
+
+
+    /* =========================================================
+       NEXT HERO
+    ========================================================= */
+
+    function nextHero() {
+
+        showHero(
+            heroIndex + 1
+        );
+
+    }
+
+
+    /* =========================================================
+       PREVIOUS HERO
+    ========================================================= */
+
+    function prevHero() {
+
+        showHero(
+            heroIndex - 1
+        );
+
+    }
+
+
+    /* =========================================================
+       START HERO
+    ========================================================= */
+
+    function startHero() {
+
+        if (!slides.length) return;
+
+
+        clearInterval(
+            heroTimer
+        );
+
+
+        heroTimer =
+            setInterval(
+                nextHero,
+                HERO_DELAY
+            );
+
+    }
+
+
+    /* =========================================================
+       HERO NEXT BUTTON
+    ========================================================= */
+
+    const heroNext =
+        document.getElementById(
+            'heroNext'
+        );
+
+
+    if (heroNext) {
+
+        heroNext.addEventListener(
+            'click',
+            function () {
+
+                nextHero();
+
+                startHero();
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       HERO PREVIOUS BUTTON
+    ========================================================= */
+
+    const heroPrev =
+        document.getElementById(
+            'heroPrev'
+        );
+
+
+    if (heroPrev) {
+
+        heroPrev.addEventListener(
+            'click',
+            function () {
+
+                prevHero();
+
+                startHero();
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       HERO DOTS
+    ========================================================= */
+
+    dots.forEach(
+        function (dot) {
+
+            dot.addEventListener(
+                'click',
+                function () {
+
+                    showHero(
+                        Number(
+                            dot.dataset.slide
+                        )
+                    );
+
+
+                    startHero();
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =========================================================
+       HERO SWIPE MOBILE
+    ========================================================= */
+
+    let touchStartX = 0;
+
+    let touchStartY = 0;
+
+
+    const heroSlider =
+        document.getElementById(
+            'heroSlider'
+        );
+
+
+    if (heroSlider) {
+
+        heroSlider.addEventListener(
+            'touchstart',
+            function (e) {
+
+                if (!e.changedTouches.length)
+                    return;
+
+
+                touchStartX =
+                    e.changedTouches[0]
+                        .screenX;
+
+
+                touchStartY =
+                    e.changedTouches[0]
+                        .screenY;
+
+            },
+            {
+                passive: true
+            }
+        );
+
+
+        heroSlider.addEventListener(
+            'touchend',
+            function (e) {
+
+                if (!e.changedTouches.length)
+                    return;
+
+
+                const dx =
+                    e.changedTouches[0]
+                        .screenX -
+                    touchStartX;
+
+
+                const dy =
+                    e.changedTouches[0]
+                        .screenY -
+                    touchStartY;
+
+
+                if (
+                    Math.abs(dx) > 45 &&
+                    Math.abs(dx) >
+                    Math.abs(dy)
+                ) {
+
+                    if (dx < 0) {
+
+                        nextHero();
+
+                    }
+                    else {
+
+                        prevHero();
+
+                    }
+
+
+                    startHero();
+
+                }
+
+            },
+            {
+                passive: true
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       START HERO
+    ========================================================= */
+
+    if (slides.length) {
+
+        showHero(0);
+
+        startHero();
+
+    }
+
+
+    /* =========================================================
+       GALLERY
+       AUTO PLAY
+    ========================================================= */
+
+    const carousel =
+        document.getElementById(
+            'galleryCarousel'
+        );
+
+
+    const galleryNext =
+        document.getElementById(
+            'galleryNext'
+        );
+
+
+    const galleryPrev =
+        document.getElementById(
+            'galleryPrev'
+        );
+
+
+    let galleryTimer = null;
+
+
+    function getGalleryStep() {
+
+        if (!carousel) return 438;
+
+
+        const item =
+            carousel.querySelector(
+                '.gallery-item'
+            );
+
+
+        if (!item) return 438;
+
+
+        const style =
+            window.getComputedStyle(
+                carousel
+            );
+
+
+        const gap =
+            parseFloat(
+                style.columnGap ||
+                style.gap ||
+                0
+            );
+
+
+        return (
+            item.getBoundingClientRect().width +
+            gap
+        );
+
+    }
+
+
+    /* =========================================================
+       NEXT GALLERY
+    ========================================================= */
+
+    if (
+        galleryNext &&
+        carousel
+    ) {
+
+        galleryNext.addEventListener(
+            'click',
+            function () {
+
+                carousel.scrollBy({
+
+                    left:
+                        getGalleryStep(),
+
+                    behavior:
+                        'smooth'
+
+                });
+
+
+                restartGallery();
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       PREVIOUS GALLERY
+    ========================================================= */
+
+    if (
+        galleryPrev &&
+        carousel
+    ) {
+
+        galleryPrev.addEventListener(
+            'click',
+            function () {
+
+                carousel.scrollBy({
+
+                    left:
+                        -getGalleryStep(),
+
+                    behavior:
+                        'smooth'
+
+                });
+
+
+                restartGallery();
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       START GALLERY
+    ========================================================= */
+
+    function startGallery() {
+
+        if (!carousel) return;
+
+
+        clearInterval(
+            galleryTimer
+        );
+
+
+        galleryTimer =
+            setInterval(
+                function () {
+
+                    const maxScroll =
+                        carousel.scrollWidth -
+                        carousel.clientWidth;
+
+
+                    if (
+                        carousel.scrollLeft >=
+                        maxScroll - 8
+                    ) {
+
+                        carousel.scrollTo({
+
+                            left: 0,
+
+                            behavior:
+                                'smooth'
+
+                        });
+
+                    }
+                    else {
+
+                        carousel.scrollBy({
+
+                            left:
+                                getGalleryStep(),
+
+                            behavior:
+                                'smooth'
+
+                        });
+
+                    }
+
+                },
+                3000
+            );
+
+    }
+
+
+    /* =========================================================
+       RESTART GALLERY
+    ========================================================= */
+
+    function restartGallery() {
+
+        startGallery();
+
+    }
+
+
+    /* =========================================================
+       PAUSE GALLERY DESKTOP
+    ========================================================= */
+
+    if (carousel) {
+
+        carousel.addEventListener(
+            'mouseenter',
+            function () {
+
+                clearInterval(
+                    galleryTimer
+                );
+
+            }
+        );
+
+
+        carousel.addEventListener(
+            'mouseleave',
+            function () {
+
+                startGallery();
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       START GALLERY
+    ========================================================= */
+
+    startGallery();
+
+
+    /* =========================================================
+       LIGHTBOX
+    ========================================================= */
+
+    const lightbox =
+        document.getElementById(
+            'lightbox'
+        );
+
+
+    const lightboxContent =
+        document.getElementById(
+            'lightboxContent'
+        );
+
+
+    const galleryItems =
+        document.querySelectorAll(
+            '.gallery-item'
+        );
+
+
+    galleryItems.forEach(
+        function (item) {
+
+            item.addEventListener(
+                'click',
+                function () {
+
+                    if (!lightboxContent)
+                        return;
+
+
+                    lightboxContent
+                        .querySelectorAll(
+                            'img, video'
+                        )
+                        .forEach(
+                            function (x) {
+
+                                x.remove();
+
+                            }
+                        );
+
+
+                    const src =
+                        item.dataset.src;
+
+
+                    if (!src) return;
+
+
+                    /* VIDEO */
+
+                    if (
+                        item.dataset.type ===
+                        'video'
+                    ) {
+
+                        const video =
+                            document.createElement(
+                                'video'
+                            );
+
+
+                        video.src = src;
+
+                        video.controls = true;
+
+                        video.autoplay = true;
+
+                        video.playsInline = true;
+
+
+                        lightboxContent.appendChild(
+                            video
+                        );
+
+                    }
+
+
+                    /* IMAGE */
+
+                    else {
+
+                        const img =
+                            document.createElement(
+                                'img'
+                            );
+
+
+                        img.src = src;
+
+                        img.alt =
+                            'ENVIRONSTAR';
+
+
+                        lightboxContent.appendChild(
+                            img
+                        );
+
+                    }
+
+
+                    if (lightbox) {
+
+                        lightbox.classList.add(
+                            'open'
+                        );
+
+                    }
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =========================================================
+       CLOSE LIGHTBOX
+    ========================================================= */
+
+    function closeLightbox() {
+
+        if (!lightbox) return;
+
+
+        lightbox.classList.remove(
+            'open'
+        );
+
+
+        if (lightboxContent) {
+
+            lightboxContent
+                .querySelectorAll(
+                    'video'
+                )
+                .forEach(
+                    function (video) {
+
+                        video.pause();
+
+                        video.removeAttribute(
+                            'src'
+                        );
+
+                        video.load();
+
+                    }
+                );
+
+        }
+
+    }
+
+
+    /* =========================================================
+       LIGHTBOX CLOSE BUTTON
+    ========================================================= */
+
+    const lightboxClose =
+        document.getElementById(
+            'lightboxClose'
+        );
+
+
+    if (lightboxClose) {
+
+        lightboxClose.addEventListener(
+            'click',
+            closeLightbox
+        );
+
+    }
+
+
+    /* =========================================================
+       CLICK OUTSIDE LIGHTBOX
+    ========================================================= */
+
+    if (lightbox) {
+
+        lightbox.addEventListener(
+            'click',
+            function (e) {
+
+                if (
+                    e.target === lightbox
+                ) {
+
+                    closeLightbox();
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =========================================================
+       ESC LIGHTBOX
+    ========================================================= */
+
+    document.addEventListener(
+        'keydown',
+        function (e) {
+
+            if (
+                e.key ===
+                'Escape'
+            ) {
 
                 closeLightbox();
 
@@ -598,276 +1021,600 @@ if (lightbox) {
         }
     );
 
-}
+
+    /* =========================================================
+       COUNTERS
+    ========================================================= */
+
+    const counters =
+        document.querySelectorAll(
+            '.stat-number'
+        );
 
 
-/* ESC */
+    if (
+        counters.length &&
+        'IntersectionObserver' in window
+    ) {
 
-document.addEventListener(
-    'keydown',
-    e => {
+        const counterObserver =
+            new IntersectionObserver(
+                function (entries) {
 
-        if (e.key === 'Escape') {
+                    entries.forEach(
+                        function (entry) {
 
-            closeLightbox();
+                            if (
+                                !entry.isIntersecting
+                            ) {
 
-        }
+                                return;
+
+                            }
+
+
+                            const el =
+                                entry.target;
+
+
+                            const target =
+                                Number(
+                                    el.dataset.target
+                                );
+
+
+                            const suffix =
+                                el.dataset.suffix ||
+                                '';
+
+
+                            const start =
+                                performance.now();
+
+
+                            const duration =
+                                1500;
+
+
+                            function tick(now) {
+
+                                const progress =
+                                    Math.min(
+                                        (
+                                            now -
+                                            start
+                                        ) /
+                                        duration,
+                                        1
+                                    );
+
+
+                                const eased =
+                                    1 -
+                                    Math.pow(
+                                        1 -
+                                        progress,
+                                        3
+                                    );
+
+
+                                el.textContent =
+                                    Math.floor(
+                                        target *
+                                        eased
+                                    )
+                                    .toLocaleString(
+                                        'vi-VN'
+                                    )
+                                    +
+                                    suffix;
+
+
+                                if (
+                                    progress <
+                                    1
+                                ) {
+
+                                    requestAnimationFrame(
+                                        tick
+                                    );
+
+                                }
+
+                            }
+
+
+                            requestAnimationFrame(
+                                tick
+                            );
+
+
+                            counterObserver.unobserve(
+                                el
+                            );
+
+                        }
+                    );
+
+                },
+                {
+                    threshold: 0.65
+                }
+            );
+
+
+        counters.forEach(
+            function (counter) {
+
+                counterObserver.observe(
+                    counter
+                );
+
+            }
+        );
 
     }
-);
 
 
-/* =========================================================
-   COUNTERS
-========================================================= */
+    /* =========================================================
+       CONTACT FORM DEMO
+    ========================================================= */
 
-const counters =
-    document.querySelectorAll('.stat-number');
-
-
-const counterObserver =
-    new IntersectionObserver(entries => {
-
-        entries.forEach(entry => {
-
-            if (!entry.isIntersecting) return;
+    const form =
+        document.getElementById(
+            'contactForm'
+        );
 
 
-            const el =
-                entry.target;
-
-            const target =
-                Number(el.dataset.target);
-
-            const suffix =
-                el.dataset.suffix || '';
+    const toast =
+        document.getElementById(
+            'toast'
+        );
 
 
-            const start =
-                performance.now();
+    if (form) {
 
-            const duration =
-                1500;
+        form.addEventListener(
+            'submit',
+            function (e) {
 
+                e.preventDefault();
 
-            function tick(now) {
-
-                const progress =
-                    Math.min(
-                        (now - start) / duration,
-                        1
-                    );
-
-
-                /*
-                   Ease Out
-                */
-
-                const eased =
-                    1 -
-                    Math.pow(
-                        1 - progress,
-                        3
-                    );
-
-
-                el.textContent =
-                    Math.floor(
-                        target * eased
-                    ).toLocaleString('vi-VN')
-                    + suffix;
-
-
-                if (progress < 1) {
-
-                    requestAnimationFrame(
-                        tick
-                    );
-
-                }
-
-            }
-
-
-            requestAnimationFrame(tick);
-
-
-            counterObserver.unobserve(el);
-
-        });
-
-    }, {
-        threshold: 0.65
-    });
-
-
-counters.forEach(counter => {
-
-    counterObserver.observe(counter);
-
-});
-
-
-/* =========================================================
-   CONTACT FORM DEMO
-========================================================= */
-
-const form =
-    document.getElementById('contactForm');
-
-const toast =
-    document.getElementById('toast');
-
-
-if (form) {
-
-    form.addEventListener(
-        'submit',
-        e => {
-
-            e.preventDefault();
-
-
-            if (toast) {
-
-                toast.classList.add('show');
-
-            }
-
-
-            form.reset();
-
-
-            setTimeout(() => {
 
                 if (toast) {
 
-                    toast.classList.remove('show');
+                    toast.classList.add(
+                        'show'
+                    );
 
                 }
 
-            }, 3000);
 
-        }
-    );
-    document.addEventListener("DOMContentLoaded", function () {
-
-    const track = document.querySelector(".product-track");
-    const cards = document.querySelectorAll(".product-card");
-
-    const prevBtn = document.querySelector(".product-prev");
-    const nextBtn = document.querySelector(".product-next");
-
-    const currentEl = document.querySelector(".product-progress-current");
-    const totalEl = document.querySelector(".product-progress-total");
-
-    if (!track || !cards.length) return;
+                form.reset();
 
 
-    let currentIndex = 0;
+                setTimeout(
+                    function () {
 
+                        if (toast) {
 
-    function getVisibleCards() {
+                            toast.classList.remove(
+                                'show'
+                            );
 
-        if (window.innerWidth <= 700) {
-            return 1;
-        }
+                        }
 
-        if (window.innerWidth <= 1000) {
-            return 2;
-        }
+                    },
+                    3000
+                );
 
-        return 3;
-    }
-
-
-    function getMaxIndex() {
-
-        return Math.max(
-            0,
-            cards.length - getVisibleCards()
+            }
         );
 
     }
 
 
-    function updateSlider() {
+    /* =========================================================
+       PRODUCT SLIDER
+       
+       DESKTOP: 3 CARD
+       TABLET : 2 CARD
+       MOBILE : 1 CARD
+       
+       AUTO SLIDE: 4 GIÂY
+    ========================================================= */
 
-        const visible = getVisibleCards();
-
-        const cardWidth = cards[0].getBoundingClientRect().width;
-
-        const gap = window.innerWidth <= 700
-            ? 16
-            : 24;
-
-
-        currentIndex = Math.min(
-            currentIndex,
-            getMaxIndex()
+    const productSlider =
+        document.querySelector(
+            '.product-slider'
         );
 
 
-        const moveX =
-            currentIndex * (cardWidth + gap);
+    const productTrack =
+        document.querySelector(
+            '.product-track'
+        );
 
 
-        track.style.transform =
-            `translateX(-${moveX}px)`;
+    const productCards =
+        document.querySelectorAll(
+            '.product-card'
+        );
 
 
-        currentEl.textContent =
-            String(currentIndex + 1).padStart(2, "0");
+    const productNext =
+        document.querySelector(
+            '.product-next'
+        );
 
 
-        totalEl.textContent =
-            String(cards.length).padStart(2, "0");
+    const productPrev =
+        document.querySelector(
+            '.product-prev'
+        );
+
+
+    const productCurrent =
+        document.querySelector(
+            '.product-progress-current'
+        );
+
+
+    const productTotal =
+        document.querySelector(
+            '.product-progress-total'
+        );
+
+
+    let productIndex = 0;
+
+    let productTimer = null;
+
+
+    if (
+        productSlider &&
+        productTrack &&
+        productCards.length
+    ) {
+
+
+        /* =====================================================
+           VISIBLE CARDS
+        ===================================================== */
+
+        function getProductVisible() {
+
+            if (
+                window.innerWidth <=
+                700
+            ) {
+
+                return 1;
+
+            }
+
+
+            if (
+                window.innerWidth <=
+                1000
+            ) {
+
+                return 2;
+
+            }
+
+
+            return 3;
+
+        }
+
+
+        /* =====================================================
+           GAP
+        ===================================================== */
+
+        function getProductGap() {
+
+            if (
+                window.innerWidth <=
+                700
+            ) {
+
+                return 16;
+
+            }
+
+
+            return 24;
+
+        }
+
+
+        /* =====================================================
+           MAX INDEX
+        ===================================================== */
+
+        function getProductMaxIndex() {
+
+            return Math.max(
+                0,
+                productCards.length -
+                getProductVisible()
+            );
+
+        }
+
+
+        /* =====================================================
+           UPDATE
+        ===================================================== */
+
+        function updateProductSlider(
+            animate = true
+        ) {
+
+            if (!productCards.length)
+                return;
+
+
+            const cardWidth =
+                productCards[0]
+                    .getBoundingClientRect()
+                    .width;
+
+
+            const gap =
+                getProductGap();
+
+
+            const maxIndex =
+                getProductMaxIndex();
+
+
+            if (
+                productIndex >
+                maxIndex
+            ) {
+
+                productIndex = 0;
+
+            }
+
+
+            if (
+                productIndex <
+                0
+            ) {
+
+                productIndex =
+                    maxIndex;
+
+            }
+
+
+            const moveX =
+                productIndex *
+                (
+                    cardWidth +
+                    gap
+                );
+
+
+            productTrack.style.transition =
+                animate
+                    ? 'transform 0.8s cubic-bezier(.22,.61,.36,1)'
+                    : 'none';
+
+
+            productTrack.style.transform =
+                `translate3d(-${moveX}px, 0, 0)`;
+
+
+            /* Current */
+
+            if (productCurrent) {
+
+                productCurrent.textContent =
+                    String(
+                        productIndex + 1
+                    ).padStart(
+                        2,
+                        '0'
+                    );
+
+            }
+
+
+            /* Total */
+
+            if (productTotal) {
+
+                productTotal.textContent =
+                    String(
+                        productCards.length
+                    ).padStart(
+                        2,
+                        '0'
+                    );
+
+            }
+
+        }
+
+
+        /* =====================================================
+           NEXT
+        ===================================================== */
+
+        function nextProduct() {
+
+            const maxIndex =
+                getProductMaxIndex();
+
+
+            if (
+                productIndex <
+                maxIndex
+            ) {
+
+                productIndex++;
+
+            }
+            else {
+
+                productIndex = 0;
+
+            }
+
+
+            updateProductSlider(
+                true
+            );
+
+        }
+
+
+        /* =====================================================
+           PREVIOUS
+        ===================================================== */
+
+        function prevProduct() {
+
+            const maxIndex =
+                getProductMaxIndex();
+
+
+            if (
+                productIndex >
+                0
+            ) {
+
+                productIndex--;
+
+            }
+            else {
+
+                productIndex =
+                    maxIndex;
+
+            }
+
+
+            updateProductSlider(
+                true
+            );
+
+        }
+
+
+        /* =====================================================
+           AUTO PLAY
+        ===================================================== */
+
+        function startProductAutoPlay() {
+
+            clearInterval(
+                productTimer
+            );
+
+
+            /*
+             * 4 giây chuyển một lần
+             */
+
+            productTimer =
+                setInterval(
+                    nextProduct,
+                    4000
+                );
+
+        }
+
+
+        /* =====================================================
+           NEXT BUTTON
+        ===================================================== */
+
+        if (productNext) {
+
+            productNext.addEventListener(
+                'click',
+                function () {
+
+                    nextProduct();
+
+                    startProductAutoPlay();
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           PREVIOUS BUTTON
+        ===================================================== */
+
+        if (productPrev) {
+
+            productPrev.addEventListener(
+                'click',
+                function () {
+
+                    prevProduct();
+
+                    startProductAutoPlay();
+
+                }
+            );
+
+        }
+
+
+        /* =====================================================
+           RESIZE
+        ===================================================== */
+
+        let productResizeTimer;
+
+
+        window.addEventListener(
+            'resize',
+            function () {
+
+                clearTimeout(
+                    productResizeTimer
+                );
+
+
+                productResizeTimer =
+                    setTimeout(
+                        function () {
+
+                            updateProductSlider(
+                                false
+                            );
+
+                        },
+                        150
+                    );
+
+            }
+        );
+
+
+        /* =====================================================
+           KHỞI ĐỘNG PRODUCT SLIDER
+        ===================================================== */
+
+        updateProductSlider(
+            false
+        );
+
+
+        startProductAutoPlay();
 
     }
 
-
-    nextBtn.addEventListener("click", function () {
-
-        if (currentIndex < getMaxIndex()) {
-
-            currentIndex++;
-
-        } else {
-
-            currentIndex = 0;
-
-        }
-
-        updateSlider();
-
-    });
-
-
-    prevBtn.addEventListener("click", function () {
-
-        if (currentIndex > 0) {
-
-            currentIndex--;
-
-        } else {
-
-            currentIndex = getMaxIndex();
-
-        }
-
-        updateSlider();
-
-    });
-
-
-    window.addEventListener(
-        "resize",
-        updateSlider
-    );
-
-
-    updateSlider();
 
 });
-
-}
